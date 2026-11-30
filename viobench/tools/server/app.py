@@ -8,7 +8,7 @@
     GET/PUT /config          current rules and own allowance; admin can update rules
     GET  /teams              admin: team allowances, without authentication tokens
     PUT  /teams/{id}/allowance admin: daily quota override, unlimited and today's extra uploads
-    GET  /comparison         own and baseline scores for the current evaluation selection
+    GET  /comparison         own and baseline scores (all for admins) for the current evaluation selection
     PUT  /submission-pause   admin: {"message": "reason"} to pause, {"message": null} to resume
     GET/PUT /evaluations    admin: current hashes and presets; save a selection with optional backfill
     POST /evaluations/schedule  admin: schedule missing jobs for all/one submission and current/explicit hashes

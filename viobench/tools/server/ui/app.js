@@ -318,6 +318,7 @@ function renderConfiguration(next) {
   $("baseline-form").hidden = !admin;
   $("team-column").hidden = !admin;
   $("account-column").hidden = !admin;
+  $("other-key").hidden = !admin;
   $("submissions-title").textContent = admin ? "All submissions" : "Submissions";
   $("evaluation-summary").textContent = `Results and progress use the current set of ${config.evaluation_hashes.length} episode(s).`;
   renderPause();
@@ -799,18 +800,21 @@ function renderComparison(comparison) {
       chart.append(svgNode("polyline", {points: svgPoints(steps(ids, comparison.error_reference ?? maxY)), class: className}));
     }
   }
-  const ownMarks = [];
+  const layers = {other: [], baseline: [], own: []};
   for (const point of points) {
     const name = point.label || point.id;
     const onFrontier = frontierIds.has(point.id);
     const isBest = point.id === comparison.best_submission_id;
     const description = `${point.team_name}: ${name}; maximum fuel/frame ${point.fuel_per_frame_max}; mean unaligned ATE ${point.ate_rmse_mean} m${point.is_baseline ? "; baseline" : ""}${isBest ? "; best solution" : ""}${onFrontier ? "; on scoring frontier" : ""}`;
     const canOpen = point.own || config.team_type === "admin";
-    const mark = svgNode("g", {class: `comparison-point ${point.own ? "own" : "baseline"}${onFrontier ? " frontier" : ""}`,
+    const layer = point.own ? "own" : point.is_baseline ? "baseline" : "other";
+    const mark = svgNode("g", {class: `comparison-point ${layer}${onFrontier ? " frontier" : ""}`,
                                role: canOpen ? "button" : "img", tabindex: 0, "aria-label": description});
-    mark.append(svgNode("circle", {cx: x(point.fuel_per_frame_max), cy: y(point.ate_rmse_mean), r: 12, class: "comparison-hit"}), point.is_baseline ?
-                svgNode("rect", {x: x(point.fuel_per_frame_max) - 5, y: y(point.ate_rmse_mean) - 5, width: 10, height: 10}) :
-                svgNode("circle", {cx: x(point.fuel_per_frame_max), cy: y(point.ate_rmse_mean), r: 5}));
+    const px = x(point.fuel_per_frame_max), py = y(point.ate_rmse_mean);
+    mark.append(svgNode("circle", {cx: px, cy: py, r: 12, class: "comparison-hit"}), point.is_baseline ?
+                svgNode("rect", {x: px - 5, y: py - 5, width: 10, height: 10}) : point.own ?
+                svgNode("circle", {cx: px, cy: py, r: 5}) :
+                svgNode("polygon", {points: `${px},${py - 6} ${px + 6},${py} ${px},${py + 6} ${px - 6},${py}`}));
     attachTooltip(mark, point, onFrontier, canOpen, isBest);
     if (canOpen) {
       mark.addEventListener("click", () => showDetails(point.id, true));
@@ -821,13 +825,10 @@ function renderComparison(comparison) {
         }
       });
     }
-    if (point.fuel_per_frame_max <= maxX) {
-      if (point.own) ownMarks.push(mark);
-      else chart.append(mark);
-    }
+    if (point.fuel_per_frame_max <= maxX) layers[layer].push(mark);
   }
-  // SVG paints in document order: own submissions stay above baselines and all frontiers.
-  chart.append(...ownMarks);
+  // SVG paints in document order: other teams' points stay below baselines, own submissions above everything.
+  chart.append(...layers.other, ...layers.baseline, ...layers.own);
   container.append(chart);
   if (comparison.claimed_area === null) {
     container.append(node("p", "Claimed area is unavailable until baseline results are available for the current set.", "hint"));

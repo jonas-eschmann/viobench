@@ -57,7 +57,7 @@ def listed_best(store, client, token):
     return {row["id"] for row in rows if row["is_best"]}
 
 
-def test_comparison_shares_only_baseline_scores_even_with_admin_viewer(comparison):
+def test_comparison_shares_only_baseline_scores_with_teams_and_every_score_with_admins(comparison):
     store, client = comparison
     own, other, test, baseline, admin = [store.add_team(name, team_type=kind, unlimited=True)
                                        for name, kind in [("own", "participant"), ("other", "participant"),
@@ -71,12 +71,13 @@ def test_comparison_shares_only_baseline_scores_even_with_admin_viewer(compariso
     claimed = {own: log(12) * log(3.6 / 0.001) - baseline_area,
                admin: log(12 / 5) * log(3.6 / 2) - baseline_area, baseline: 0}
     for token, expected_own in [(own, own_id), (admin, admin_id), (baseline, baseline_id)]:
+        is_admin = token == admin
         response = view(client, token)
         assert response["evaluation_hashes"] == [A, B]
         assert response["fuel_reference"] == 12
         assert response["fuel_floor"] == 1 and response["error_floor"] == 0.001
         assert response["baseline_frontier"] == [baseline_id]
-        assert response["frontier"] == [expected_own]
+        assert response["frontier"] == [own_id if is_admin else expected_own]
         assert response["best_submission_id"] == expected_own
         assert response["best_frontier"] == [expected_own]
         assert response["error_reference"] == pytest.approx(3.6)
@@ -85,13 +86,13 @@ def test_comparison_shares_only_baseline_scores_even_with_admin_viewer(compariso
         assert 0 <= response["claimed_area"] / rectangle <= 1
         points = {point["id"]: point for point in response["points"]}
         assert len(response["points"]) == len(points)  # A baseline viewer's own submission is not duplicated.
-        assert set(points) == {expected_own, baseline_id}
-        assert points[expected_own]["own"] is True
+        assert set(points) == ({own_id, *hidden, baseline_id, admin_id} if is_admin else {expected_own, baseline_id})
+        assert [point["id"] for point in response["points"] if point["own"]] == [expected_own]
         assert points[baseline_id] == {
             "id": baseline_id, "label": baseline_id, "team_name": "reference", "team_type": "participant", "is_baseline": True,
             "own": token == baseline, "fuel_per_frame_max": 9, "ate_rmse_mean": 3,
         }
-        assert not any(secret in str(response) for secret in (own, other, test, baseline, admin, *hidden))
+        assert not any(secret in str(response) for secret in (own, other, test, baseline, admin, *([] if is_admin else hidden)))
     own_point = view(client, own)["points"][0]
     assert own_point["label"] == "zero" and own_point["fuel_per_frame_max"] == own_point["ate_rmse_mean"] == 0
     headers = {"Authorization": f"Bearer {own}"}

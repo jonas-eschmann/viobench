@@ -465,7 +465,8 @@ class Store:
             return [submission | {"is_best": submission["id"] in winners} for submission in submissions]
 
     def comparison(self, token):
-        """Own and baseline scores from one snapshot, including for admin viewers."""
+        """Own and baseline scores from one snapshot; admins also see every other team's submissions."""
+        is_admin = self.is_admin(token)
         with self._connect() as connection:
             connection.execute("BEGIN")
             hashes = self._evaluation_hashes(connection)
@@ -473,8 +474,8 @@ class Store:
             rows = connection.execute(
                 "SELECT submissions.id, label, submissions.baseline, teams.name AS team_name, teams.type AS team_type, "
                 "submissions.token = ? AS own FROM submissions JOIN teams USING (token) "
-                "WHERE submissions.token = ? OR submissions.baseline = 1 ORDER BY submissions.created, submissions.id",
-                (token, token)).fetchall()
+                "WHERE submissions.token = ? OR ? OR submissions.baseline = 1 ORDER BY submissions.created, submissions.id",
+                (token, token, is_admin)).fetchall()
             return comparison_for(self, hashes, [(dict(row), self._jobs(connection, row["id"], hashes, evaluation_config)) for row in rows],
                                   evaluation_config)
 

@@ -98,7 +98,7 @@ export CONTA_SEARCH_PATHS="/datasets/private/data:/datasets/shared/data"
 ```
 
 A team is its token: every API request sends `Authorization: Bearer <token>`. Submission lists and details are
-restricted to their owner and admins; comparison plots also show shared baseline scores.
+restricted to their owner and admins; comparison plots also show shared baseline scores, and admins' plots show every eligible submission.
 Teams can also open the server's root in a browser: a page ([`ui/`](ui/), no dependencies) that signs in with the token
 and uses the API below.
 
@@ -170,7 +170,7 @@ Deleting an upload counted in the current quota day frees its daily upload slot.
 One plot compares each submission's mean episode ATE without alignment (metres) with its maximum fuel per frame,
 both across the entire current evaluation set. The arithmetic mean gives each selected hash equal weight,
 regardless of its frame count. The comparison uses `ate_rmse_mean`; Sim(3)-aligned ATE and median ATE remain
-available as diagnostics in submission details. Baselines are squares, the viewer's other submissions are circles, and the dashed
+available as diagnostics in submission details. Baselines are squares, the viewer's other submissions are circles, other teams' submissions (admins only) are diamonds, and the dashed
 line marks the baseline Pareto frontier. The solid frontier combines baselines with the viewer's best single
 submission; shading shows that solution's additional area beyond the baselines (lower is better on both axes).
 All eligible comparison points remain visible, and the best solution is identified beside the score and in its tooltip.
@@ -224,7 +224,7 @@ Comparison points expose `is_baseline` separately from `own`; both can be true f
 | `PUT /config` | admin only: complete `{uploads, evaluation}` settings; returns the same shape as `GET /config` |
 | `GET /teams` | admin only: account id/name/type, nullable daily override, unlimited flag, today's extras/usage/remaining, effective daily base quota and day; no tokens |
 | `PUT /teams/<id>/allowance` | admin only: `{daily_quota: null or nonnegative integer, unlimited: boolean, extra_uploads: nonnegative integer}`; sets today's total extras and returns the team row |
-| `GET /comparison` | current `evaluation_hashes`, eligible own/baseline points, `baseline_frontier`, all-point `frontier`, `best_submission_id`, `best_frontier` (baselines plus the best owned submission), and best-single-submission `claimed_area`; no other teams' private submissions |
+| `GET /comparison` | current `evaluation_hashes`, eligible own/baseline points (every eligible submission for admins), `baseline_frontier`, all-point `frontier`, `best_submission_id`, `best_frontier` (baselines plus the best owned submission), and best-single-submission `claimed_area`; non-admins see no other teams' private submissions |
 | `PUT /submission-pause` | admin only: JSON `{"message": "reason"}` pauses or updates the message; `{"message": null}` resumes; returns `pause_message` |
 | `GET /evaluations` | admin only: current `hashes`, named `presets`, and current-set `outdated_jobs` (finished) / `outdated_running` counts across all teams |
 | `PUT /evaluations` | admin only: `{"hashes": ["<sha1>", "..."], "backfill": true}` saves the set and optionally schedules missing jobs for all submissions; returns selection and `scheduled` count |

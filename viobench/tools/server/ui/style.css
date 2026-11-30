@@ -8,6 +8,7 @@
   --ok: #1f7a3a;
   --bad: #b3261e;
   --wait: #8a5a00;
+  --other: #1f6fe0;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -20,6 +21,7 @@
     --ok: #5cc27a;
     --bad: #ff8a80;
     --wait: #e0b04c;
+    --other: #4a8ff0;
   }
 }
 
@@ -116,6 +118,7 @@ th { color: var(--muted); font-weight: 600; }
 
 .comparison-legend { display: flex; flex-wrap: wrap; gap: 1rem; color: var(--muted); }
 .own-key { color: var(--ok); }
+.other-key { color: var(--other); }
 #comparison-charts { position: relative; }
 .comparison-chart { display: block; width: 100%; max-width: 48rem; height: auto; overflow: visible; }
 .comparison-chart text { fill: var(--muted); font: 13px system-ui, sans-serif; }
@@ -126,6 +129,7 @@ th { color: var(--muted); font-weight: 600; }
 .comparison-point { stroke: var(--bg); stroke-width: 1.5; }
 .comparison-point.own { fill: var(--ok); }
 .comparison-point.baseline { fill: var(--muted); }
+.comparison-point.other { fill: var(--other); }
 .comparison-point.frontier { stroke: var(--fg); stroke-width: 2.5; }
 .comparison-point[role=button] { cursor: pointer; }
 .comparison-point:hover, .comparison-point:focus { stroke: var(--fg); stroke-width: 3; outline: none; }
