@@ -140,12 +140,12 @@ def as_episodes(sources):
     return sources
 
 
-def evaluate(wasm_path, sources, output_dir=None, limits=None, engine=None, max_episodes=None, log=print):
-    """Evaluate episodes and write report.json; an explicit output_dir also enables per-episode videos."""
+def evaluate(wasm_path, sources, output_dir=None, limits=None, engine=None, max_episodes=None, log=print, video=True):
+    """Evaluate episodes and write report.json; an explicit output_dir also enables per-episode videos unless video=False."""
     wasm_path = Path(wasm_path)
     engine = engine or Engine()
     limits = limits or Limits()
-    save_video = output_dir is not None
+    save_video = video and output_dir is not None
     output_dir = Path(output_dir) if output_dir else Path.cwd() / f"report-{wasm_path.stem}"
     output_dir.mkdir(parents=True, exist_ok=True)
     reports = []

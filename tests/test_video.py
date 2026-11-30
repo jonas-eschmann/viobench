@@ -122,8 +122,8 @@ IDENTITY = """
 """
 
 
-@pytest.mark.parametrize("output", [False, True])
-def test_evaluate_cli_only_writes_video_with_explicit_output(tmp_path, monkeypatch, output):
+@pytest.mark.parametrize("output,no_video", [(False, False), (True, False), (True, True)])
+def test_evaluate_cli_only_writes_video_with_explicit_output(tmp_path, monkeypatch, output, no_video):
     episode = synthetic_episode(n_frames=4, width=640, height=480)
     digest = archive_hash(write_episode(episode, tmp_path / "set" / f"{episode.name}.zip"))
     wasm = tmp_path / "identity.wasm"
@@ -132,14 +132,16 @@ def test_evaluate_cli_only_writes_video_with_explicit_output(tmp_path, monkeypat
     args = ["evaluate", str(wasm), str(tmp_path / "set")]
     if output:
         args += ["-o", str(tmp_path / "out")]
+    if no_video:
+        args.append("--no-video")
     assert cli(args) == 0
     report = tmp_path / ("out" if output else "report-identity")
     directory = report / "logs" / digest
     assert (directory / "estimate.tum").is_file() and (report / "report.json").is_file()
     assert (directory / "twist.txt").is_file()
     video = directory / "trajectory.mp4"
-    assert video.is_file() == output
-    if output:
+    assert video.is_file() == (output and not no_video)
+    if video.is_file():
         fps, frames = read_video(video)
         assert fps == pytest.approx(20.0) and len(frames) == episode.num_frames
 

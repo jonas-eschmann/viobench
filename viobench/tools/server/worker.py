@@ -93,7 +93,7 @@ def evaluate_job(store, job, log=print, stop=None):
     limits_path = report_dir / "limits.json"
     limits_path.write_text(json.dumps(settings["limits"], indent=1))
     command = [sys.executable, "-m", "viobench", "evaluate", str(wasm), argument(digest), "-o", str(report_dir),
-               "--limits", str(limits_path)]
+               "--no-video", "--limits", str(limits_path)]
     environment = os.environ | {"VIOBENCH_COMPILE_LOCK": str((store.directory / "compile.lock").resolve())}
     log(f"job {job['id']}, submission {job['submission_id']} by {job['name']}: {' '.join(command)}")
     try:

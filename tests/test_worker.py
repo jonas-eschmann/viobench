@@ -285,7 +285,7 @@ def test_worker_evaluates_one_episode_and_keeps_guest_failures_for_aggregation(q
     [(command, timeout, environment)] = commands
     assert command[3:] == ["evaluate", str(store.upload_path(job["submission_id"])), "conta:" + HASH,
                            "-o", str(store.report_dir(job["submission_id"], HASH)),
-                           "--limits", str(store.report_dir(job["submission_id"], HASH) / "limits.json")]
+                           "--no-video", "--limits", str(store.report_dir(job["submission_id"], HASH) / "limits.json")]
     assert timeout == job["evaluation_config"]["episode_timeout_seconds"]
     assert environment == os.environ | {"VIOBENCH_COMPILE_LOCK": str((store.directory / "compile.lock").resolve())}
     output = store.report_dir(job["submission_id"], HASH)

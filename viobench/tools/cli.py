@@ -150,7 +150,8 @@ def command_evaluate(arguments):
         return 1
 
     def run(episodes):
-        result = evaluate(arguments.wasm, episodes, output_dir=arguments.output, max_episodes=arguments.max_episodes, limits=limits)
+        result = evaluate(arguments.wasm, episodes, output_dir=arguments.output, max_episodes=arguments.max_episodes, limits=limits,
+                          video=not arguments.no_video)
         summary = result["summary"]
         print(f"summary: {summary['completed']}/{summary['episodes']} episodes completed, raw ATE mean {summary['ate_rmse_mean']:.3f} m, "
               f"fuel/frame max {summary['fuel_per_frame_max']:,.0f} "
@@ -318,6 +319,7 @@ def main(argv=None):
     evaluate.add_argument("wasm")
     add_episodes_argument(evaluate)
     evaluate.add_argument("-o", "--output", help="report directory; also write trajectory.mp4 per episode (default: ./report-<name>, without video)")
+    evaluate.add_argument("--no-video", action="store_true", help="skip trajectory.mp4 even with -o")
     evaluate.add_argument("--max-episodes", type=int)
     evaluate.add_argument("--limits", help="JSON file with sandbox limits (default: local config.json)")
     evaluate.set_defaults(function=command_evaluate)
