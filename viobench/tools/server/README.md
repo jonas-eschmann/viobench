@@ -128,7 +128,7 @@ Forms initialize at sign-in; polling updates the saved values beside them withou
 To reproduce server limits locally, save the `evaluation.limits` object as JSON and pass it to
 `viobench evaluate solution.wasm --limits limits.json`. `viobench check` always uses the packaged defaults.
 
-**Team allowances** lists account names/types and usage without exposing tokens. Set a daily override (blank means
+**Team allowances**, collapsed inside Competition settings, lists account names/types and usage without exposing tokens. Set a daily override (blank means
 the global quota), unlimited uploads, or extra uploads for the current quota day, then save that team's form.
 Extra uploads is the day's total extra allowance, not an increment; it expires at the next quota-day boundary.
 Changing the reset time zone recomputes today's counted uploads and applicable extras using the new local midnight.

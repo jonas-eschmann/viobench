@@ -245,7 +245,7 @@ function showSignIn(message, kind = "error") {
                     "team-name", "evaluation-preset", "evaluation-status", "evaluation-outdated", "evaluation-summary", "comparison-charts",
                     "settings-fields", "team-allowances"]) $(id).replaceChildren();
   for (const id of ["team", "account", "details", "connection", "pause-controls", "pause-banner", "evaluation-controls", "schedule-form",
-                    "settings-controls", "teams-controls", "baseline-form"]) $(id).hidden = true;
+                    "settings-controls", "baseline-form"]) $(id).hidden = true;
   $("sign-in").hidden = false;
   notice(message, kind);
   $("token").focus();
@@ -312,7 +312,6 @@ function renderConfiguration(next) {
   $("pause-controls").hidden = !admin;
   $("evaluation-controls").hidden = !admin;
   $("settings-controls").hidden = !admin;
-  $("teams-controls").hidden = !admin;
   $("schedule-form").hidden = !admin;
   $("delete-submission").hidden = !admin;
   $("baseline-form").hidden = !admin;

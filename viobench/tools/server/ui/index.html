@@ -67,18 +67,19 @@ curl -H "Authorization: Bearer $TOKEN" https://&lt;server&gt;/submissions</pre>
   </section>
 
   <section id="settings-controls" hidden>
-    <h2>Competition settings</h2>
-    <p class="hint">Saved evaluation settings apply when a job starts. Existing results stay visible but become outdated when their settings differ; rerun them to restore comparison points. Polling keeps your edits.</p>
-    <form id="settings-form">
-      <div id="settings-fields"></div>
-      <button id="settings-save" type="submit">Save competition settings</button>
-    </form>
-  </section>
-
-  <section id="teams-controls" hidden>
-    <h2>Team allowances</h2>
-    <p class="hint">Leave the daily override blank to use the global quota. Extra uploads apply only to today; Save sets the extra allowance to the entered total. Polling updates saved values without changing your edits.</p>
-    <div id="team-allowances"></div>
+    <details>
+      <summary><h2>Competition settings</h2></summary>
+      <p class="hint">Saved evaluation settings apply when a job starts. Existing results stay visible but become outdated when their settings differ; rerun them to restore comparison points. Polling keeps your edits.</p>
+      <form id="settings-form">
+        <div id="settings-fields"></div>
+        <button id="settings-save" type="submit">Save competition settings</button>
+      </form>
+      <details>
+        <summary><h3>Team allowances</h3></summary>
+        <p class="hint">Leave the daily override blank to use the global quota. Extra uploads apply only to today; Save sets the extra allowance to the entered total. Polling updates saved values without changing your edits.</p>
+        <div id="team-allowances"></div>
+      </details>
+    </details>
   </section>
 
   <section id="upload-section">

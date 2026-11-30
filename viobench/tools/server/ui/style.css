@@ -53,6 +53,9 @@ header {
 h1 { font-size: 1.3rem; }
 h2 { font-size: 1.1rem; margin: 1.5rem 0 0.5rem; }
 h3 { font-size: 1rem; margin: 1rem 0 0.4rem; }
+summary { cursor: pointer; }
+summary > h2, summary > h3 { display: inline-block; }
+details details { margin-left: 1rem; }
 
 form {
   display: grid;
