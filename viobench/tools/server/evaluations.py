@@ -40,11 +40,12 @@ def default_hashes():
     return [entry["hash"] for entry in public]
 
 
-def results_for(store, submission_id, hashes, jobs):
-    """Aggregate only selected episodes, pooling the original attempted-frame fuel samples."""
+def results_for(store, submission_id, hashes, jobs, *, pooled=False):
+    """Aggregate only selected episodes from their stored results; pooled also loads the original attempted-frame fuel
+    samples for the pooled percentiles."""
     episodes = [jobs[digest]["result"] for digest in hashes if digest in jobs and jobs[digest]["result"] is not None]
     fuels = [np.load(store.report_dir(submission_id, episode["hash"]) / "logs" / episode["hash"] / "fuel.npy",
-                     allow_pickle=False) for episode in episodes]
+                     allow_pickle=False) for episode in episodes] if pooled else None
     summary = summarize([SimpleNamespace(**episode) for episode in episodes], fuels) if episodes else None
     outdated = any(jobs[digest]["outdated"] for digest in hashes if digest in jobs and jobs[digest]["status"] in ("done", "failed"))
     return {"summary": summary, "episodes": episodes, "partial": len(episodes) != len(hashes), "outdated": outdated}
@@ -115,19 +116,11 @@ def best_submission(ids, gains):
     return max((submission_id for submission_id in ids if submission_id in gains), key=gains.get, default=None)
 
 
-def comparison_point_for(store, hashes, row, jobs):
-    """Skip ineligible reports before loading and aggregating their fuel samples."""
-    episodes = [jobs[digest]["result"] for digest in hashes if digest in jobs and jobs[digest]["result"] is not None]
-    if len(episodes) != len(hashes) or any(jobs[digest]["outdated"] for digest in hashes) or not _scored_episodes(episodes):
-        return None
-    return comparison_point(row, results_for(store, row["id"], hashes, jobs))
-
-
 def comparison_for(store, hashes, submissions, evaluation_config):
     """Compare complete reports and credit the best single submission's gain beyond the baselines."""
     points = []
     for row, jobs in submissions:
-        point = comparison_point_for(store, hashes, row, jobs)
+        point = comparison_point(row, results_for(store, row["id"], hashes, jobs))
         if point is not None:
             points.append(point)
     fuel_reference = 1.2 * evaluation_config["limits"]["step_fuel"]

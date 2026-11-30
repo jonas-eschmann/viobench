@@ -15,7 +15,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from .config import Config, load as load_config
-from .evaluations import (area_gains, best_submission, comparison_for, comparison_point, comparison_point_for, default_hashes,
+from .evaluations import (area_gains, best_submission, comparison_for, comparison_point, default_hashes,
                           normalize_hashes, presets, public_episode, results_for)
 
 DEFAULT_DIR = Path(os.environ.get("VIOBENCH_SERVER_DIR", "server-data"))
@@ -395,10 +395,13 @@ class Store:
     # --- visibility, progress and metrics for the current selection -----------------------------------------
 
     @staticmethod
-    def _jobs(connection, submission_id, hashes, evaluation_config):
+    def _jobs(connection, submission_id, hashes, evaluation_config, *, every_episode=False):
+        """Jobs by episode hash: the current selection, or with every_episode also those outside it."""
         jobs = {}
+        selection = "" if every_episode else f" AND episode_hash IN ({', '.join('?' * len(hashes))})"
         for job_row in connection.execute("SELECT id, episode_hash, status, created, started, finished, result, error, evaluation_config "
-                                          "FROM evaluation_jobs WHERE submission_id = ? ORDER BY id", (submission_id,)):
+                                          f"FROM evaluation_jobs WHERE submission_id = ?{selection} ORDER BY id",
+                                          (submission_id, *([] if every_episode else hashes))):
             job = dict(job_row)
             job["result"] = public_episode(json.loads(job["result"])) if job["result"] else None
             job["evaluation_config"] = json.loads(job["evaluation_config"]) if job["evaluation_config"] is not None else None
@@ -410,7 +413,7 @@ class Store:
     def _view(self, connection, row, hashes, evaluation_config, details):
         submission = dict(row)
         submission["baseline"] = bool(submission["baseline"])
-        jobs = self._jobs(connection, row["id"], hashes, evaluation_config)
+        jobs = self._jobs(connection, row["id"], hashes, evaluation_config, every_episode=details)
         selected = [jobs[digest] for digest in hashes if digest in jobs]
         terminal = [job for job in selected if job["status"] in ("done", "failed")]
         completed = sum(bool(job["result"] and job["result"]["completed"]) for job in terminal)
@@ -423,7 +426,7 @@ class Store:
         submission["status"] = ("running" if progress["running"] else "queued" if progress["queued"] else
                                 "incomplete" if progress["missing"] else "done" if completed else "failed")
         submission["error"] = "no episode completed" if submission["status"] == "failed" else None
-        submission["results"] = results_for(self, row["id"], hashes, jobs)
+        submission["results"] = results_for(self, row["id"], hashes, jobs, pooled=details)
         if details:
             submission["jobs"] = list(jobs.values())
         return submission
@@ -457,7 +460,7 @@ class Store:
                     submissions.append(submission)
                     teams.setdefault(team_id, []).append((row["created"], row["id"]))
                 else:
-                    point = comparison_point_for(self, hashes, row, self._jobs(connection, row["id"], hashes, evaluation_config))
+                    point = comparison_point(row, results_for(self, row["id"], hashes, self._jobs(connection, row["id"], hashes, evaluation_config)))
                 if point is not None:
                     points.append(point)
             _, gains = area_gains(points, 1.2 * evaluation_config["limits"]["step_fuel"])

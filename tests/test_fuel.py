@@ -7,7 +7,7 @@ import wasmtime
 
 from viobench import Limits, abi
 from viobench.tools.runner.leaderboard import markdown_table, pareto_front, plot, rows
-from viobench.tools.runner.run import evaluate, summarize
+from viobench.tools.runner.run import POOLED_FUEL_FIELDS, evaluate, fuel_statistics, summarize
 from viobench.tools.server.worker import public_episode
 from tests.test_datasets import synthetic_episode
 
@@ -167,10 +167,10 @@ def test_summary_aggregates_every_hash_with_mean_ate_and_pooled_fuel():
 
     metric_names = ("sim3_ate_rmse", "rpe_translation_rmse", "rpe_rotation_rmse", "ate_rmse",
                     "rotation_rmse", "velocity_rmse", "angular_velocity_rmse")
-    reports = [SimpleNamespace(hash=digest * 40, completed=True, duration_s=length,
-                               wall_per_frame_median_ms=1, metrics=dict.fromkeys(metric_names, score))
-               for digest, length, score in (("a", 1, 1), ("b", 7, 100), ("c", 2, 3))]
     fuels = [np.array([1]), np.repeat(2, 7), np.repeat(100, 2)]
+    reports = [SimpleNamespace(hash=digest * 40, completed=True, duration_s=length, wall_per_frame_median_ms=1,
+                               metrics=dict.fromkeys(metric_names, score), **fuel_statistics(fuel))
+               for (digest, length, score), fuel in zip((("a", 1, 1), ("b", 7, 100), ("c", 2, 3)), fuels)]
     summary = summarize(reports, fuels)
     assert summary["episodes"] == summary["completed"] == 3
     assert summary["sim3_ate_rmse_mean"] == pytest.approx(104 / 3)  # each episode has equal weight, irrespective of frame count
@@ -181,8 +181,26 @@ def test_summary_aggregates_every_hash_with_mean_ate_and_pooled_fuel():
     assert summary["fuel_per_frame_median"] == 2
     assert summary["fuel_per_frame_max"] == 100
     assert "overall" not in summary and "datasets" not in summary
+    assert summarize(reports) == {key: value for key, value in summary.items() if key not in POOLED_FUEL_FIELDS}
     with pytest.raises(ValueError):
         summarize(reports, fuels[:-1])
+
+
+def test_summary_fuel_from_episode_statistics_equals_pooled_samples_exactly():
+    from types import SimpleNamespace
+
+    metrics = dict.fromkeys(("sim3_ate_rmse", "rpe_translation_rmse", "rpe_rotation_rmse", "ate_rmse", "rotation_rmse",
+                             "velocity_rmse", "angular_velocity_rmse"), 0.5)
+    rng = np.random.default_rng(0)
+    # integer fuel counts up to 1.2x a per-step limit of 1e9, including an episode that failed before its first frame
+    fuels = [rng.integers(0, 1_200_000_000, frames).astype(np.float64) for frames in (1200, 0, 1, 700, 1200)]
+    reports = [SimpleNamespace(completed=True, duration_s=60.0, wall_per_frame_median_ms=1.0, metrics=metrics, **fuel_statistics(fuel))
+               for fuel in fuels]
+    pooled = fuel_statistics(np.concatenate(fuels))
+    derived = summarize(reports)
+    for key in ("frames_attempted", "fuel_per_frame_max", "fuel_per_frame_mean", "fuel_total"):
+        assert derived[key] == pooled[key] and type(derived[key]) is type(pooled[key]), key
+    assert summarize(reports, fuels) == derived | {key: pooled[key] for key in POOLED_FUEL_FIELDS}
 
 
 @pytest.mark.parametrize("legacy", [False, True])
@@ -192,8 +210,9 @@ def test_leaderboard_uses_equal_episode_mean_raw_ate_for_current_and_legacy_repo
     metric_names = ("rpe_translation_rmse", "rpe_rotation_rmse", "rotation_rmse", "velocity_rmse", "angular_velocity_rmse")
     saved = []
     for name, raw_scores, sim3 in (("aligned-winner", (1, 1, 100), 0.01), ("raw-winner", (5, 5, 5), 2)):
-        episodes = [SimpleNamespace(completed=True, duration_s=frames, wall_per_frame_median_ms=1,
-                                    frames=frames, metrics=dict.fromkeys(metric_names, 0) | {"ate_rmse": raw, "sim3_ate_rmse": sim3})
+        episodes = [SimpleNamespace(completed=True, duration_s=frames, wall_per_frame_median_ms=1, frames=frames,
+                                    metrics=dict.fromkeys(metric_names, 0) | {"ate_rmse": raw, "sim3_ate_rmse": sim3},
+                                    **fuel_statistics(np.full(frames, 10)))
                     for raw, frames in zip(raw_scores, (1, 1, 7))]
         summary = summarize(episodes, [np.full(episode.frames, 10) for episode in episodes])
         if legacy:

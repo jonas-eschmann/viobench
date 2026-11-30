@@ -17,6 +17,7 @@ import pytest
 
 from viobench.tools.datasets.storage import write_episode
 from viobench.tools.server import worker
+from viobench.tools.runner.run import POOLED_FUEL_FIELDS
 from viobench.tools.server.evaluations import EPISODE_FIELDS
 from viobench.tools.server.config import load as load_config
 from tests.test_datasets import synthetic_episode
@@ -390,7 +391,7 @@ def test_worker_resolves_cold_cache_and_continues_after_missing_episode(tmp_path
     assert len(fuel) == summary["frames_attempted"] == 3
     assert int(fuel.sum()) == summary["fuel_total"]
     assert float(np.median(fuel)) == summary["fuel_per_frame_median"]
-    assert client.get("/submissions").json()[0]["summary"] == summary
+    assert client.get("/submissions").json()[0]["summary"] == {key: value for key, value in summary.items() if key not in POOLED_FUEL_FIELDS}
     assert store.claim_next() is None
 
 

@@ -216,7 +216,7 @@ Comparison points expose `is_baseline` separately from `own`; both can be true f
 |---|---|
 | `GET /` (`/app.js`, `/style.css`) | the web UI; public files, strict Content-Security-Policy |
 | `POST /submissions` | multipart `file` (and `label`) → 201 |
-| `GET /submissions` | the team's submissions (all submissions for admins), newest first, with current-set `status`, `progress`, `summary`, `partial` and `outdated` |
+| `GET /submissions` | the team's submissions (all submissions for admins), newest first, with current-set `status`, `progress`, `summary` (without the pooled fuel median/p95/p99, which need every frame's samples), `partial` and `outdated` |
 | `GET /submissions/<id>` | current-set `results` (`summary`, `episodes`, `partial`, `outdated`) plus all scheduled `jobs`, including episodes outside the current set; admins can access any submission |
 | `DELETE /submissions/<id>` | admin only: 200 `{"deleted": "<id>"}`; 403 for other account types, 404 if missing, 409 if any job is running |
 | `PUT /submissions/<id>/baseline` | admin only: `{"baseline": true/false}` marks/unmarks a submission; returns its details, 404 if missing; the boolean is strict |

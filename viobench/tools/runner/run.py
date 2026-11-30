@@ -45,6 +45,9 @@ class EpisodeReport:
         return asdict(self)
 
 
+POOLED_FUEL_FIELDS = ("fuel_per_frame_median", "fuel_per_frame_p95", "fuel_per_frame_p99")
+
+
 def fuel_statistics(fuel):
     """Statistics over actual attempted frames; no samples are added for unprocessed frames or init failures."""
     median, p95, p99 = np.percentile(fuel, [50, 95, 99]) if fuel.size else (0.0, 0.0, 0.0)
@@ -107,9 +110,18 @@ def run_episode(wasm_path, episode, engine, limits, log_dir):
     ), estimates, per_frame_fuel
 
 
-def summarize(reports, frame_fuels):
-    """Aggregate all episodes: mean raw ATE, diagnostics, and fuel pooled across every attempted frame."""
-    reports, frame_fuels = zip(*zip(reports, frame_fuels, strict=True))
+def summarize(reports, frame_fuels=None):
+    """Aggregate all episodes: mean raw ATE, diagnostics, and fuel across every attempted frame.
+
+    Fuel count, maximum, mean and total follow exactly from each episode's statistics; the pooled percentiles need every
+    attempted frame's sample (frame_fuels, one array per report) and are omitted without them."""
+    reports = list(reports)
+    pooled = {}
+    if frame_fuels is not None:
+        _, frame_fuels = zip(*zip(reports, frame_fuels, strict=True))
+        statistics = fuel_statistics(np.concatenate(frame_fuels))
+        pooled = {key: statistics[key] for key in POOLED_FUEL_FIELDS}
+    attempted, total = sum(r.frames_attempted for r in reports), sum(r.fuel_total for r in reports)
     return {
         "episodes": len(reports),
         "completed": sum(r.completed for r in reports),
@@ -122,7 +134,11 @@ def summarize(reports, frame_fuels):
         "rotation_rmse_median": float(np.median([r.metrics["rotation_rmse"] for r in reports])),
         "velocity_rmse_median": float(np.median([r.metrics["velocity_rmse"] for r in reports])),
         "angular_velocity_rmse_median": float(np.median([r.metrics["angular_velocity_rmse"] for r in reports])),
-        **fuel_statistics(np.concatenate(frame_fuels)),
+        "frames_attempted": attempted,
+        "fuel_per_frame_max": max(r.fuel_per_frame_max for r in reports),
+        "fuel_per_frame_mean": total / attempted if attempted else 0.0,
+        **pooled,
+        "fuel_total": total,
         "wall_per_frame_median_ms": float(np.median([r.wall_per_frame_median_ms for r in reports])),
     }
 

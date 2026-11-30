@@ -9,6 +9,7 @@ pytest.importorskip("fastapi")
 pytest.importorskip("httpx")
 from fastapi.testclient import TestClient
 
+from viobench.tools.runner.run import POOLED_FUEL_FIELDS
 from viobench.tools.server import app as server
 from viobench.tools.server.evaluations import dominated_area
 from viobench.tools.server.store import Store
@@ -311,7 +312,8 @@ def test_mean_ate_weights_selected_episodes_equally_for_points_references_and_ar
     headers = {"Authorization": f"Bearer {baseline}"}
     [listed] = client.get("/submissions", headers=headers).json()
     summary = client.get(f"/submissions/{baseline_id}", headers=headers).json()["results"]["summary"]
-    assert summary == listed["summary"] and summary["frames_attempted"] == 10
+    assert listed["summary"] == {key: value for key, value in summary.items() if key not in POOLED_FUEL_FIELDS}
+    assert summary["frames_attempted"] == 10 and summary["fuel_per_frame_median"] == 3
     assert summary["ate_rmse_mean"] == 4 and summary["ate_rmse_median"] == 1
     assert summary["sim3_ate_rmse_mean"] == pytest.approx(0.04)  # Aligned error remains a separate diagnostic.
 

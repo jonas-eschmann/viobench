@@ -73,9 +73,10 @@ def test_non_finite_metrics_come_back_as_null(api):
     finish_submission(store, created.json()["id"], results=results(NAN))
     [listed] = client.get("/submissions").json()
     assert listed["status"] == "done" and "results" not in listed
-    assert listed["summary"]["rpe_translation_rmse_median"] is None and listed["summary"]["fuel_per_frame_median"] == 4.1e6
+    assert listed["summary"]["rpe_translation_rmse_median"] is None and listed["summary"]["fuel_per_frame_max"] == 4.1e6
+    assert "fuel_per_frame_median" not in listed["summary"]  # pooled percentiles need the samples: details only
     detail = client.get(f"/submissions/{listed['id']}")
-    assert detail.status_code == 200
+    assert detail.status_code == 200 and detail.json()["results"]["summary"]["fuel_per_frame_median"] == 4.1e6
     assert detail.json()["results"]["episodes"][0]["metrics"]["rpe_translation_rmse"] is None
     assert detail.json()["results"]["episodes"][0]["metrics"]["drift_per_metre"] is None
 
