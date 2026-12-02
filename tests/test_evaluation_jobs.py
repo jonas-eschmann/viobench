@@ -72,7 +72,7 @@ def test_default_selection_is_seeded_once_and_reopening_preserves_state(tmp_path
     reopened = Store(tmp_path)
     assert reopened.evaluation_hashes() == [D, A]
     assert reopened.pause_message() == "Maintenance"
-    assert set(reopened.evaluations()) == {"hashes", "presets", "outdated_jobs", "outdated_running"}
+    assert set(reopened.evaluations()) == {"hashes", "presets", "outdated_jobs", "outdated_running", "queued_jobs", "running_jobs"}
 
 
 @pytest.mark.parametrize("invalid", [[], [A, A.upper()], ["x" * 40], ["a" * 39], [7], A])

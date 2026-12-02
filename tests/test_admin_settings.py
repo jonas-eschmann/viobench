@@ -217,9 +217,12 @@ def test_bulk_rerun_replaces_only_selected_outdated_terminal_jobs_at_queue_tail(
     client.put("/config", headers=admin, json=changed).raise_for_status()
     counts = client.get("/evaluations", headers=admin).json()
     assert counts["outdated_jobs"] == 2 and counts["outdated_running"] == 1
+    assert counts["queued_jobs"] == 1 and counts["running_jobs"] == 1
     assert store.get(tokens[2], running)["progress"]["outdated"] == 0
     path = "/evaluations/rerun-outdated"
     assert client.post(path, headers=admin).json() == {"scheduled": 2, "skipped_running": 1}
+    counts = client.get("/evaluations", headers=admin).json()
+    assert counts["queued_jobs"] == 3 and counts["running_jobs"] == 1
     assert client.post(path, headers=admin).json() == {"scheduled": 0, "skipped_running": 1}
     assert jobs(store, tokens[0], baseline)[B]["id"] == unselected["id"]
     assert all(store.get(token, sid)["progress"]["missing"] == 1 for token, sid in zip(tokens, [baseline, failed, running, queued]))

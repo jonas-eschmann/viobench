@@ -258,9 +258,12 @@ class Store:
             connection.execute("BEGIN")
             hashes = self._evaluation_hashes(connection)
             outdated = self._outdated_jobs(connection, hashes, self._config(connection).evaluation.as_dict())
+            backlog = dict(connection.execute(
+                "SELECT status, COUNT(*) FROM evaluation_jobs WHERE status IN ('queued', 'running') GROUP BY status").fetchall())
             return {"hashes": hashes, "presets": presets(),
                     "outdated_jobs": sum(job["status"] != "running" for job in outdated),
-                    "outdated_running": sum(job["status"] == "running" for job in outdated)}
+                    "outdated_running": sum(job["status"] == "running" for job in outdated),
+                    "queued_jobs": backlog.get("queued", 0), "running_jobs": backlog.get("running", 0)}
 
     @staticmethod
     def _outdated_jobs(connection, hashes, evaluation_config):

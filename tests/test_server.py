@@ -540,11 +540,11 @@ def test_admin_selects_custom_hashes_and_schedules_missing_jobs(api):
     admin = {"Authorization": f"Bearer {store.add_team('instructors', team_type="admin")}"}
     submission = client.post("/submissions", files={"file": ("x.wasm", MODULE)}).json()["id"]
     catalog = client.get("/evaluations", headers=admin).json()
-    assert set(catalog) == {"hashes", "presets", "outdated_jobs", "outdated_running"}
+    assert set(catalog) == {"hashes", "presets", "outdated_jobs", "outdated_running", "queued_jobs", "running_jobs"}
     assert catalog["presets"][0]["name"] == "public" and catalog["presets"][0]["hashes"]
     selected = client.put("/evaluations", json={"hashes": ["B" * 40]}, headers=admin)
     assert selected.status_code == 200 and selected.json()["hashes"] == ["b" * 40]
-    assert set(selected.json()) == {"hashes", "presets", "scheduled", "outdated_jobs", "outdated_running"}
+    assert set(selected.json()) == {"hashes", "presets", "scheduled", "outdated_jobs", "outdated_running", "queued_jobs", "running_jobs"}
     assert selected.json()["scheduled"] == 0
     assert client.get("/config").json()["evaluation_hashes"] == ["b" * 40]
     detail = client.get(f"/submissions/{submission}").json()

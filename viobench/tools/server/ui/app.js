@@ -242,7 +242,7 @@ function showSignIn(message, kind = "error") {
   shown = null;
   $("submissions").tBodies[0].replaceChildren();
   for (const id of ["details-title", "details-facts", "details-results", "details-jobs", "details-progress", "details-json", "updated", "rules",
-                    "team-name", "evaluation-preset", "evaluation-status", "evaluation-outdated", "evaluation-summary", "comparison-charts",
+                    "team-name", "evaluation-preset", "evaluation-status", "evaluation-backlog", "evaluation-outdated", "evaluation-summary", "comparison-charts",
                     "settings-fields", "team-allowances"]) $(id).replaceChildren();
   for (const id of ["team", "account", "details", "connection", "pause-controls", "pause-banner", "evaluation-controls", "schedule-form",
                     "settings-controls", "baseline-form"]) $(id).hidden = true;
@@ -400,6 +400,7 @@ function renderEvaluations(state) {
     select.value = current?.name || "";
   }
   $("evaluation-status").textContent = `Current set: ${current?.name || "custom"}, ${state.hashes.length} episode(s).`;
+  $("evaluation-backlog").textContent = `Worker backlog: ${state.queued_jobs} job(s) queued, ${state.running_jobs} running, across all submissions and episodes.`;
   outdatedJobs = state.outdated_jobs;
   $("evaluation-outdated").textContent = `${state.outdated_jobs} finished evaluation(s) are outdated; ${state.outdated_running} running with older settings. ` +
     "Rerun replaces outdated finished jobs for all teams, including baselines. Running jobs are skipped; queued jobs use the settings in effect when they start.";

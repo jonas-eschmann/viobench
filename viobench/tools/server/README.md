@@ -229,7 +229,7 @@ Comparison points expose `is_baseline` separately from `own`; both can be true f
 | `PUT /teams/<id>/allowance` | admin only: `{daily_quota: null or nonnegative integer, unlimited: boolean, extra_uploads: nonnegative integer}`; sets today's total extras and returns the team row |
 | `GET /comparison` | current `evaluation_hashes`, eligible own/baseline points (every eligible submission for admins), `baseline_frontier`, all-point `frontier`, `best_submission_id`, `best_frontier` (baselines plus the best owned submission), and best-single-submission `claimed_area`; non-admins see no other teams' private submissions |
 | `PUT /submission-pause` | admin only: JSON `{"message": "reason"}` pauses or updates the message; `{"message": null}` resumes; returns `pause_message` |
-| `GET /evaluations` | admin only: current `hashes`, named `presets`, and current-set `outdated_jobs` (finished) / `outdated_running` counts across all teams |
+| `GET /evaluations` | admin only: current `hashes`, named `presets`, and current-set `outdated_jobs` (finished) / `outdated_running` counts across all teams, and the worker backlog `queued_jobs` / `running_jobs` across all submissions and episodes |
 | `PUT /evaluations` | admin only: `{"hashes": ["<sha1>", "..."], "backfill": true}` saves the set and optionally schedules missing jobs for all submissions; returns selection and `scheduled` count |
 | `POST /evaluations/schedule` | admin only: optional `submission_id` and `hashes`; defaults to all submissions and the current set; returns `scheduled` count |
 | `POST /evaluations/rerun-outdated` | admin only: replaces outdated done/failed jobs for the current set across all teams, including baselines; returns `scheduled` and `skipped_running`; queued jobs stay unchanged |
