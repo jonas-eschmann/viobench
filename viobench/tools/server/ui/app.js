@@ -313,6 +313,7 @@ function renderConfiguration(next) {
   $("evaluation-controls").hidden = !admin;
   $("settings-controls").hidden = !admin;
   $("schedule-form").hidden = !admin;
+  $("download-submission").hidden = !admin;
   $("delete-submission").hidden = !admin;
   $("baseline-form").hidden = !admin;
   $("team-column").hidden = !admin;
@@ -995,10 +996,34 @@ async function deleteSubmission(submission) {
   }
 }
 
+async function downloadSubmission(submission) {
+  // A link cannot send the token: fetch the file and hand the browser a local copy.
+  const mine = session;
+  let file;
+  try {
+    const response = await fetch(`submissions/${encodeURIComponent(submission.id)}/file`,
+                                 {headers: {Authorization: `Bearer ${token}`}, cache: "no-store"});
+    if (!response.ok) answer(response.status, response.statusText, await response.text());
+    file = await response.blob();
+  } catch (error) {
+    if (mine !== session) return;
+    if (error.status === 401) return showSignIn("The token is no longer valid.");
+    return notice(`Cannot download the submission: ${error instanceof ApiError ? error.message : STATUS_TEXT[0]}`);
+  }
+  if (mine !== session) return;
+  const link = node("a");
+  link.href = URL.createObjectURL(file);
+  link.download = `${submission.id}.wasm`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 40000);
+}
+
 function renderDetails(submission) {
   $("details-title").textContent = submission.label || submission.id || "Submission";
   const admin = config.team_type === "admin";
   const running = submission.jobs.some((job) => job.status === "running");
+  $("download-submission").hidden = !admin;
+  $("download-submission").onclick = () => downloadSubmission(submission);
   $("delete-submission").hidden = !admin;
   $("delete-submission").disabled = deletingSubmission || adminSaving || running;
   $("delete-submission").onclick = () => deleteSubmission(submission);

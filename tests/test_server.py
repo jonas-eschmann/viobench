@@ -218,6 +218,20 @@ def test_baseline_selection_requires_a_strict_boolean_and_rejects_unknown_fields
     assert client.put("/submissions/missing/baseline", headers=admin, json={"baseline": True}).status_code == 404
 
 
+def test_only_admins_download_uploads(api):
+    client, store = api
+    submission_id = client.post("/submissions", files={"file": ("solution.wasm", MODULE)}).json()["id"]
+    assert client.get(f"/submissions/{submission_id}/file").status_code == 403  # not even the owner
+    admin = {"Authorization": f"Bearer {store.add_team('instructors', team_type='admin')}"}
+    response = client.get(f"/submissions/{submission_id}/file", headers=admin)
+    assert response.status_code == 200 and response.content == MODULE
+    assert response.headers["content-type"] == "application/wasm"
+    assert response.headers["content-disposition"] == f'attachment; filename="{submission_id}.wasm"'
+    assert client.get("/submissions/missing/file", headers=admin).status_code == 404
+    assert client.delete(f"/submissions/{submission_id}", headers=admin).status_code == 200
+    assert client.get(f"/submissions/{submission_id}/file", headers=admin).status_code == 404
+
+
 def test_baseline_is_no_longer_an_account_type(api):
     _, store = api
     token = store.add_team("ordinary", team_type="participant")
@@ -240,7 +254,8 @@ def test_admin_cannot_upload(api, unlimited):
 
 @pytest.mark.parametrize("authorization", [None, "Bearer wrong"])
 @pytest.mark.parametrize("method,path", [("GET", "/config"), ("GET", "/comparison"), ("GET", "/submissions"),
-                                         ("GET", "/submissions/missing"), ("POST", "/submissions"),
+                                         ("GET", "/submissions/missing"), ("GET", "/submissions/missing/file"),
+                                         ("POST", "/submissions"),
                                          ("PUT", "/submission-pause"), ("GET", "/evaluations"),
                                          ("PUT", "/evaluations"), ("POST", "/evaluations/schedule"),
                                          ("POST", "/evaluations/jobs/1/rerun"), ("POST", "/evaluations/rerun-failed")])

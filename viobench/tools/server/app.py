@@ -3,6 +3,7 @@
     POST /submissions        multipart: file (the .wasm), label (optional)  -> 201 and the new submission
     GET  /submissions        the team's submissions (all for admins), newest first, with current-set summaries once evaluated
     GET  /submissions/{id}   one of them, with its results once evaluated
+    GET  /submissions/{id}/file admin: the uploaded .wasm as <id>.wasm
     DELETE /submissions/{id} admin: delete a submission when none of its jobs is running
     PUT /submissions/{id}/baseline admin: mark or unmark a shared baseline submission
     GET/PUT /config          current rules and own allowance; admin can update rules
@@ -30,6 +31,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import Body, FastAPI, File, Form, Header, HTTPException, Response, UploadFile
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..abi import AbiError
@@ -177,6 +179,15 @@ def select_baseline(submission_id: str, selection: BaselineSelection, authorizat
     except LookupError as error:
         raise HTTPException(status_code=404, detail=str(error)) from None
     return public(get_store().get(token, submission_id))
+
+
+@app.get("/submissions/{submission_id}/file")
+def submission_file(submission_id: str, authorization: str | None = Header(default=None)):
+    require_admin(authorization)
+    path = get_store().upload_path(submission_id)
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="no such submission")
+    return FileResponse(path, media_type="application/wasm", filename=f"{submission_id}.wasm")
 
 
 @app.put("/config")
