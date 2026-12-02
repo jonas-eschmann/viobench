@@ -240,7 +240,7 @@ function showSignIn(message, kind = "error") {
   delete $("submission-baseline").dataset.submission;
   delete $("submission-baseline").dataset.saved;
   shown = null;
-  $("submissions").tBodies[0].replaceChildren();
+  renderList([]);
   for (const id of ["details-title", "details-facts", "details-results", "details-jobs", "details-progress", "details-json", "updated", "rules",
                     "team-name", "evaluation-preset", "evaluation-status", "evaluation-backlog", "evaluation-outdated", "evaluation-summary", "comparison-charts",
                     "settings-fields", "team-allowances"]) $(id).replaceChildren();
@@ -295,7 +295,7 @@ function renderConfiguration(next) {
     $("team-allowances").replaceChildren();
     detailGeneration++;
     detailPending = false;
-    $("submissions").tBodies[0].replaceChildren();
+    renderList([]);
     $("details").hidden = true;
     $("comparison-charts").replaceChildren();
   } else if (config && (JSON.stringify(config.evaluation_hashes) !== JSON.stringify(next.evaluation_hashes) ||
@@ -624,18 +624,21 @@ async function refresh() {
 }
 
 function renderList(rows) {
-  const body = $("submissions").tBodies[0];
-  body.replaceChildren();
+  // The details row stays attached while the others are rebuilt around it, so polling keeps its focus and input.
+  const body = $("submissions").tBodies[0], details = $("details");
+  for (const entry of [...body.rows]) if (entry !== details) entry.remove();
+  let belowDetails = false;
   for (const row of rows) {
     if (!row || typeof row !== "object") continue;
     const summary = row.summary || {};
     const statusText = row.status === "failed" && row.error ? `failed: ${row.error}` : row.status;
     const status = node("span", statusText + (row.partial && row.summary ? " (partial results)" : "") +
                         (row.outdated ? ` (${row.progress.outdated} outdated)` : ""), `status ${row.outdated ? "outdated" : row.status}`);
-    const button = node("button", "Details");
+    const button = node("button", "Details", "details-toggle");
     button.type = "button";
     button.setAttribute("aria-label", `Details of ${row.label || row.id}`);
-    button.addEventListener("click", () => showDetails(row.id, true));
+    button.setAttribute("aria-controls", "details");
+    button.addEventListener("click", () => (shown?.id === row.id ? hideDetails() : showDetails(row.id, false)));
     const episodes = row.progress ? `${row.progress.completed}/${row.progress.total} completed` : DASH;
     const progress = node("span", episodes);
     if (row.progress?.failed) {
@@ -657,9 +660,34 @@ function renderList(rows) {
                             label, status, decimal(summary.ate_rmse_mean),
                             fuel(summary.fuel_per_frame_max), progress, button]);
     if (row.is_best) entry.className = "best-submission";
-    body.append(entry);
+    entry.dataset.submission = row.id;
+    if (belowDetails) body.append(entry);
+    else details.before(entry);
+    belowDetails ||= row.id === shown?.id;
   }
-  $("empty").hidden = body.rows.length > 0;
+  $("empty").hidden = body.rows.length > 1;
+  markExpanded();
+}
+
+function submissionRow(id) {
+  return [...$("submissions").tBodies[0].rows].find((row) => row.dataset.submission === id);
+}
+
+function markExpanded() {
+  for (const button of $("submissions").querySelectorAll(".details-toggle")) {
+    const open = button.closest("tr").dataset.submission === shown?.id;
+    button.textContent = open ? "Hide details" : "Details";
+    button.setAttribute("aria-expanded", String(open));
+  }
+}
+
+function hideDetails() {
+  if (deletingSubmission || adminSaving) return;
+  shown = null;
+  detailGeneration++;  // discard a pending refresh of the details
+  detailPending = false;
+  $("details").hidden = true;
+  markExpanded();
 }
 
 // --- current-set comparison with baselines ---------------------------------------------------------------------
@@ -921,13 +949,22 @@ async function showDetails(id, scroll) {
     if (shown?.id !== id) $("schedule-hashes").value = "";
     shown = {id};
     renderDetails(submission);
-    if (scroll) $("details").scrollIntoView({block: "start"});
+    const entry = submissionRow(id);
+    if (entry) {
+      $("details-cell").colSpan = entry.cells.length;
+      const moved = entry.nextElementSibling !== $("details");
+      if (moved) entry.after($("details"));
+      // Collapsing details above the row moves it up: keep it in view.
+      if (scroll || moved) entry.scrollIntoView({block: scroll ? "start" : "nearest"});
+    }
+    markExpanded();
   } catch (error) {
     if (mine !== session || request !== detailGeneration) return;
     if (error.status === 401) return showSignIn("The token is no longer valid.");
     if (error.status === 404 && shown?.id === id) {
       shown = null;
       $("details").hidden = true;
+      markExpanded();
     }
     notice(`Cannot show the submission: ${error.message}`);
   } finally {

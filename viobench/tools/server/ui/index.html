@@ -115,35 +115,33 @@ curl -H "Authorization: Bearer $TOKEN" https://&lt;server&gt;/submissions</pre>
     <div class="scroll">
       <table id="submissions">
         <thead><tr><th>Submitted</th><th id="team-column" hidden>Team</th><th id="account-column" hidden>Account</th><th>Label</th><th>Status</th><th>Mean ATE (m)</th><th>Max fuel/frame</th><th>Episodes</th><th></th></tr></thead>
-        <tbody></tbody>
+        <tbody><tr id="details" hidden><td id="details-cell"><div class="details-content">
+          <div class="heading">
+            <h2 id="details-title"></h2>
+            <button id="download-submission" type="button" hidden>Download .wasm</button>
+            <button id="delete-submission" class="error" type="button" hidden>Delete submission</button>
+          </div>
+          <p id="delete-hint" class="hint" hidden>Wait until all running evaluations finish before deleting this submission.</p>
+          <form id="baseline-form" hidden>
+            <label class="inline"><input id="submission-baseline" type="checkbox"> Use as a baseline</label>
+            <button id="baseline-save" type="submit">Save baseline selection</button>
+            <p class="hint">Share this submission's comparison scores with all teams. Its files and details stay private to the owner and admins.</p>
+          </form>
+          <dl id="details-facts"></dl>
+          <p id="details-progress" class="hint"></p>
+          <form id="schedule-form" hidden>
+            <label for="schedule-hashes">Episode hashes (optional)</label>
+            <textarea id="schedule-hashes" rows="2" placeholder="Leave blank for the current set; otherwise separate hashes with spaces or commas"></textarea>
+            <button id="schedule-button" type="submit">Fill missing evaluations for this submission</button>
+          </form>
+          <div id="details-results"></div>
+          <h3>All scheduled evaluations</h3>
+          <div id="details-jobs"></div>
+          <details><summary>Raw JSON</summary><pre id="details-json"></pre></details>
+        </div></td></tr></tbody>
       </table>
     </div>
     <p id="empty" class="hint" hidden>No submissions yet.</p>
-  </section>
-
-  <section id="details" hidden>
-    <div class="heading">
-      <h2 id="details-title"></h2>
-      <button id="download-submission" type="button" hidden>Download .wasm</button>
-      <button id="delete-submission" class="error" type="button" hidden>Delete submission</button>
-    </div>
-    <p id="delete-hint" class="hint" hidden>Wait until all running evaluations finish before deleting this submission.</p>
-    <form id="baseline-form" hidden>
-      <label class="inline"><input id="submission-baseline" type="checkbox"> Use as a baseline</label>
-      <button id="baseline-save" type="submit">Save baseline selection</button>
-      <p class="hint">Share this submission's comparison scores with all teams. Its files and details stay private to the owner and admins.</p>
-    </form>
-    <dl id="details-facts"></dl>
-    <p id="details-progress" class="hint"></p>
-    <form id="schedule-form" hidden>
-      <label for="schedule-hashes">Episode hashes (optional)</label>
-      <textarea id="schedule-hashes" rows="2" placeholder="Leave blank for the current set; otherwise separate hashes with spaces or commas"></textarea>
-      <button id="schedule-button" type="submit">Fill missing evaluations for this submission</button>
-    </form>
-    <div id="details-results"></div>
-    <h3>All scheduled evaluations</h3>
-    <div id="details-jobs"></div>
-    <details><summary>Raw JSON</summary><pre id="details-json"></pre></details>
   </section>
 
   <section>

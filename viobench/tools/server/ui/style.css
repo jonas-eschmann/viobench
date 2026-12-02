@@ -99,8 +99,12 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 th, td { padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
 th { color: var(--muted); font-weight: 600; }
 /* Team, label and status text wrap in both the team and admin tables. */
-#submissions td:nth-child(2), #submissions td:nth-last-child(6), #submissions td:nth-last-child(5) { white-space: normal; min-width: 8rem; overflow-wrap: anywhere; }
+#submissions > tbody > tr > td:nth-child(2), #submissions > tbody > tr > td:nth-last-child(6), #submissions > tbody > tr > td:nth-last-child(5) { white-space: normal; min-width: 8rem; overflow-wrap: anywhere; }
 #submissions .best-submission { background: var(--panel); }
+#details > td { white-space: normal; box-shadow: inset 3px 0 var(--line); padding: 0 1rem 1rem; }
+.details-content { contain: inline-size; }  /* wide result tables scroll inside the row instead of widening every column */
+#details-title { margin-top: 0.75rem; }
+.details-toggle { min-width: 7.5rem; }  /* fits "Hide details": toggling must not reflow the columns */
 .baseline-badge, .best-solution-badge {
   display: inline-block;
   padding: 0.05rem 0.4rem;
