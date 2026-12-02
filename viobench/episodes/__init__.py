@@ -84,4 +84,20 @@ private_stage3 = [
     {"description": "private_stage3/episode-0023.zip",  "hash": "ea5ede02321a9d1f92df38efc8abf9b85420ed40"}
 ]
 
-SETS = {"public": public, "private": private, "public+private-10": public + private[:10], "private_stage2": private_stage2, "private_stage3": private_stage3}
+private_stage3_real = [
+    {"description": "viobench/stage3/real-world-2026-12-02_00-36-39.zip",  "hash": "c1ed16575eb1c81250dca012471b469b2d2298ad"},
+    {"description": "viobench/stage3/real-world-2026-12-02_00-39-24.zip",  "hash": "643e06e55697a222b9b791688d205e15214d96e9"},
+    {"description": "viobench/stage3/real-world-2026-12-02_00-42-10_a.zip","hash": "63a6a3a8843805936cafba3de6150e622f5f3c93"},
+    {"description": "viobench/stage3/real-world-2026-12-02_00-42-10_b.zip","hash": "d8185ac0c0f5331caeee76b68c796181a6f42e8c"},
+    {"description": "viobench/stage3/real-world-2026-12-02_00-44-49.zip",  "hash": "972dd79cdbde19ca093ccf0fe270e0bbd9971197"},
+    {"description": "viobench/stage3/real-world-2026-12-02_01-16-30_a.zip","hash": "76459b2ce17c72ea93b1ac3ad2bfc5192c692d36"},
+    {"description": "viobench/stage3/real-world-2026-12-02_01-16-30_b.zip","hash": "f5eff481b5ba7d9303a8227eef9a15b9d8f7180a"},
+    {"description": "viobench/stage3/real-world-2026-12-02_01-19-08_a.zip","hash": "63e61fd00b55cb813751e24611c3a21ea13c6b32"},
+    {"description": "viobench/stage3/real-world-2026-12-02_01-19-08_b.zip","hash": "a67f06c49ce5948ba92455e50447b3768b7f623e"},
+    {"description": "viobench/stage3/real-world-2026-12-02_01-21-49.zip",  "hash": "f3a210454d222131fd83fc2a9afa588f6385c976"},
+    {"description": "viobench/stage3/real-world-2026-12-02_01-25-14_a.zip","hash": "2f96c3fdabb9a11ea49d5ce28ab66603f304ae1f"},
+    {"description": "viobench/stage3/real-world-2026-12-02_01-25-14_b.zip","hash": "e58c71f3b54d055e0f6c51cfb67373c4351d0fda"},
+    {"description": "viobench/stage3/real-world-2026-12-02_01-25-14_c.zip","hash": "5d60522bd2c4cecc592b69353bb232c08fcd36ea"}
+]
+
+SETS = {"public": public, "private": private, "public+private-10": public + private[:10], "private_stage2": private_stage2, "private_stage3": private_stage3, "private_stage3_real": private_stage3 + private_stage3_real}
