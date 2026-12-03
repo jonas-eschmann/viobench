@@ -43,9 +43,9 @@ services:
   worker:
     <<: *server
     command: python -m viobench.tools.server.worker --jobs ${WORKER_JOBS:-64}  # one supervisor; requeues interrupted jobs on startup
-    mem_limit: 180  # fixed total cap: 2.5 GiB per job at the default 16 jobs
+    mem_limit: 180g  # fixed total cap: 2.5 GiB per job at the default 16 jobs
     environment:
-      CONTA_SEARCH_PATH: /srv/private-episodes
+      CONTA_SHARDS: /srv/private-episodes
     volumes:
       - server-data:/srv/server-data
       - conta-cache:/srv/conta
