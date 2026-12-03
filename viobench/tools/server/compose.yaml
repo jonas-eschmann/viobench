@@ -50,7 +50,7 @@ services:
       - server-data:/srv/server-data
       - conta-cache:/srv/conta
       - type: bind
-        source: ./evaluation-data/viobench-private/data
+        source: /Users/jonas/git/conta-shards/viobench-private/data
         target: /srv/private-episodes
         read_only: true
         bind: {create_host_path: false}
