@@ -100,4 +100,4 @@ private_stage3_real = [
     {"description": "viobench/stage3/real-world-2026-12-02_01-25-14_c.zip","hash": "5d60522bd2c4cecc592b69353bb232c08fcd36ea"}
 ]
 
-SETS = {"public": public, "private": private, "public+private-10": public + private[:10], "private_stage2": private_stage2, "private_stage3": private_stage3, "private_stage3_real": private_stage3 + private_stage3_real}
+SETS = {"public": public, "private": private, "public+private-10": public + private[:10], "private_stage2": private_stage2, "private_stage3": private_stage3, "private_stage3_real": private_stage3 + private_stage3_real, "private_stage3_real_only": private_stage3_real}

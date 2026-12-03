@@ -1,1 +1,2 @@
 - Change quaternion ABI to [w, x, y, z]
+- Remove any source of (external)entropy from the WASM execution environment
