@@ -1,2 +1,4 @@
 - Change quaternion ABI to [w, x, y, z]
 - Remove any source of (external)entropy from the WASM execution environment
+- Tighter memory and timeout bounds
+- Panning and zooming in pareto graph (and/or outlier rejection)
