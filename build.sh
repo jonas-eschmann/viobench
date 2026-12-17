@@ -5,9 +5,10 @@ cd "$(dirname "$0")"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# ./build.sh builds the last commit. Add --upload to publish just this build.
-echo "Building HEAD ($(git rev-parse --short HEAD))"
-git archive --prefix=src/ HEAD | tar -xf - -C "$work"
+# Include tracked edits without changing the working tree or stash list.
+snapshot=$(git stash create)
+echo "Building $(git rev-parse --short HEAD)${snapshot:+ with tracked changes}"
+git archive --prefix=src/ "${snapshot:-HEAD}" | tar -xf - -C "$work"
 python3 -m venv "$work/tools"
 source "$work/tools/bin/activate"
 python -m pip install -q build twine
